@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LexAI — Contract Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css"/>
+</head>
+<body>
+
+<div class="noise"></div>
+
+<header>
+  <div class="logo">
+    <span class="logo-icon">⚖</span>
+    <span class="logo-text">LexAI</span>
+    <span class="logo-tag">Contract Intelligence</span>
+  </div>
+  <nav>
+    <button class="nav-btn active" data-tab="upload">Upload</button>
+    <button class="nav-btn" data-tab="portfolio">Portfolio</button>
+    <button class="nav-btn" data-tab="query">Query</button>
+    <button class="nav-btn" data-tab="dashboard">Dashboard</button>
+  </nav>
+  <div class="stats-pill" id="statsDisplay">— contracts</div>
+</header>
+
+<main>
+
+  <!-- ── UPLOAD TAB ── -->
+  <section class="tab active" id="tab-upload">
+    <div class="tab-header">
+      <h1 class="tab-title">Upload Contract</h1>
+      <p class="tab-sub">Drop a PDF. Watch it become structured intelligence.</p>
+    </div>
+
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="fileInput" accept=".pdf" hidden/>
+      <div class="upload-icon">📄</div>
+      <p class="upload-label">Drop PDF here or <span class="link" onclick="document.getElementById('fileInput').click()">browse</span></p>
+      <p class="upload-hint">Supports any contract type · SHA-256 deduplication · Max 50MB</p>
+    </div>
+
+    <div class="progress-wrap hidden" id="progressWrap">
+      <div class="progress-label" id="progressLabel">Initialising…</div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+      <div class="progress-steps" id="progressSteps"></div>
+    </div>
+
+    <div class="result-panel hidden" id="resultPanel">
+      <div class="result-header">
+        <div>
+          <div class="result-filename" id="resultFilename"></div>
+          <div class="result-meta" id="resultMeta"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <div class="risk-badge" id="riskBadge"></div>
+          <div class="badge-type" id="badgeType"></div>
+        </div>
+      </div>
+
+      <div id="riskBar" class="risk-bar-wrap hidden">
+        <div class="risk-label-row">
+          <span class="risk-bar-label">Risk Score</span>
+          <span class="risk-bar-pct" id="riskPct"></span>
+        </div>
+        <div class="risk-track"><div class="risk-fill" id="riskFill"></div></div>
+        <div class="risk-issues" id="riskIssues"></div>
+      </div>
+
+      <div id="statsRow" class="stats-row hidden">
+        <div class="stat-chip" id="statChunks"></div>
+        <div class="stat-chip" id="statCalls"></div>
+        <div class="stat-chip" id="statTime"></div>
+      </div>
+
+      <div class="fields-grid" id="fieldsGrid"></div>
+    </div>
+  </section>
+
+  <!-- ── PORTFOLIO TAB ── -->
+  <section class="tab" id="tab-portfolio">
+    <div class="tab-header">
+      <h1 class="tab-title">Contract Portfolio</h1>
+      <p class="tab-sub">All processed contracts with extracted structure.</p>
+    </div>
+    <div class="portfolio-controls" id="portfolioControls" style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+      <input id="portfolioSearch" placeholder="Search contracts…" style="
+        flex:1;min-width:180px;background:var(--surface);border:1px solid var(--border2);
+        color:var(--text);font-family:var(--font-body);font-size:0.85rem;
+        padding:8px 14px;border-radius:8px;outline:none">
+      <select id="portfolioFilter" style="
+        background:var(--surface);border:1px solid var(--border2);color:var(--text2);
+        font-family:var(--font-mono);font-size:0.75rem;padding:8px 12px;border-radius:8px">
+        <option value="">All Risk Levels</option>
+        <option value="HIGH">HIGH</option>
+        <option value="MEDIUM">MEDIUM</option>
+        <option value="LOW">LOW</option>
+      </select>
+    </div>
+    <div class="portfolio-grid" id="portfolioGrid">
+      <div class="empty-state">No contracts yet. Upload one to get started.</div>
+    </div>
+  </section>
+
+  <!-- ── QUERY TAB ── -->
+  <section class="tab" id="tab-query">
+    <div class="tab-header">
+      <h1 class="tab-title">Query Engine</h1>
+      <p class="tab-sub">RAG-powered multi-contract reasoning with evidence grounding.</p>
+    </div>
+
+    <div class="query-box">
+      <div class="query-examples">
+        <span class="ex-label">Try:</span>
+        <button class="ex-btn" data-q="Does any contract include a non-compete clause?">Non-compete</button>
+        <button class="ex-btn" data-q="Which contract has the longest notice period?">Notice periods</button>
+        <button class="ex-btn" data-q="Which contract is riskier in terms of liability?">Risk compare</button>
+        <button class="ex-btn" data-q="List all governing law jurisdictions across contracts">Governing laws</button>
+        <button class="ex-btn" data-q="Which contracts are missing audit rights?">Missing clauses</button>
+        <button class="ex-btn" data-q="Compare payment terms across all contracts">Payment terms</button>
+        <button class="ex-btn" data-q="Summarise all confidentiality obligations">Confidentiality</button>
+      </div>
+      <div class="query-input-wrap">
+        <textarea class="query-input" id="queryInput" rows="3" placeholder="Ask a question about your contracts… (Ctrl+Enter to submit)"></textarea>
+        <button class="query-submit" id="querySubmit">Ask ↵</button>
+      </div>
+    </div>
+
+    <div class="answer-panel hidden" id="answerPanel">
+      <div class="answer-meta">
+        <span class="query-type-badge" id="queryTypeBadge"></span>
+        <span class="answer-conf" id="answerConf"></span>
+        <span class="contracts-analyzed" id="contractsAnalyzed"></span>
+        <span class="resp-time" id="respTime"></span>
+      </div>
+      <div class="answer-text" id="answerText"></div>
+      <div class="risk-summary-box hidden" id="riskSummaryBox">
+        <div class="rs-label">⚠ Risk Assessment</div>
+        <div class="rs-text" id="riskSummaryText"></div>
+      </div>
+      <div class="evidence-section" id="evidenceSection"></div>
+      <div class="followup-section hidden" id="followupSection">
+        <div class="evidence-title">Follow-up suggestions</div>
+        <div id="followupBtns" style="display:flex;flex-wrap:wrap;gap:8px;padding:0 22px 22px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── DASHBOARD TAB ── -->
+  <section class="tab" id="tab-dashboard">
+    <div class="tab-header">
+      <h1 class="tab-title">Portfolio Dashboard</h1>
+      <p class="tab-sub">Insights across your entire contract portfolio.</p>
+    </div>
+    <div class="dashboard-grid" id="dashboardGrid">
+      <div class="empty-state">No contracts yet. Upload some to see insights.</div>
+    </div>
+  </section>
+
+</main>
+
+<!-- Modal for contract detail -->
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <span class="modal-title" id="modalTitle">Contract Details</span>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
